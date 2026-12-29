@@ -1,0 +1,21 @@
+name: Auto-Refresh Seekr Jobs
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node api/sync-seekr.js
+      - run: |
+          git config user.name "Seekr Bot"
+          git config user.email "bot@seekr.app"
+          git add public/seekr-jobs-cache.json
+          git commit -m "chore: refresh live jobs" || exit 0
+          git push
